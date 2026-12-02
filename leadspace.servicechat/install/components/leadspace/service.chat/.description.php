@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $arComponentDescription = [
-    'NAME' => 'Онлайн-чат (Открытая линия Битрикс24)',
+    'NAME' => 'Онлайн-чат',
     'DESCRIPTION' => 'Онлайн-чат для авторизованных пользователей с привязкой к открытой линии Битрикс24',
     'SORT' => 100,
     'PATH' => [

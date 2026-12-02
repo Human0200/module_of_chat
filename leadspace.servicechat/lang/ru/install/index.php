@@ -1,6 +1,6 @@
 <?php
 
-$MESS['LEADSPACE_SERVICECHAT_MODULE_NAME'] = 'Онлайн-чат (Открытая линия Битрикс24)';
+$MESS['LEADSPACE_SERVICECHAT_MODULE_NAME'] = 'Онлайн-чат';
 $MESS['LEADSPACE_SERVICECHAT_MODULE_DESCRIPTION'] = 'Онлайн-чат для авторизованных пользователей 1С-Битрикс с интеграцией в открытые линии Битрикс24 через вебхук.';
 $MESS['LEADSPACE_SERVICECHAT_PARTNER_NAME'] = 'Leadspace';
 $MESS['LEADSPACE_SERVICECHAT_PARTNER_URI'] = '';

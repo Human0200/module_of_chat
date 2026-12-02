@@ -42,6 +42,9 @@ final class SettingsRepository
             uiInputBg: $this->sanitizeColor((string) Option::get(self::MODULE_ID, 'ui_input_bg', '#ffffff'), '#ffffff'),
             uiInputText: $this->sanitizeColor((string) Option::get(self::MODULE_ID, 'ui_input_text', '#0f172a'), '#0f172a'),
             uiWidgetPosition: $widgetPosition,
+            externalIntegrationEnabled: Option::get(self::MODULE_ID, 'external_integration_enabled', 'N') === 'Y',
+            externalHandlerUrl: trim((string) Option::get(self::MODULE_ID, 'external_handler_url', '')),
+            externalHandlerSecret: trim((string) Option::get(self::MODULE_ID, 'external_handler_secret', '')),
         );
     }
 

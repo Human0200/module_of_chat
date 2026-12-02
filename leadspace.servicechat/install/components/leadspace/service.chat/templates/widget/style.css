@@ -44,12 +44,72 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s ease, filter 0.2s ease;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.25s ease;
+}
+
+.ls-sc-widget:not(.ls-sc-widget--open) .ls-sc-widget__launcher::before,
+.ls-sc-widget:not(.ls-sc-widget--open) .ls-sc-widget__launcher::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--ls-sc-primary, #2563eb);
+    opacity: 0;
+    z-index: -1;
+    pointer-events: none;
+    animation: lsScPulseRing 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ls-sc-widget:not(.ls-sc-widget--open) .ls-sc-widget__launcher::after {
+    animation-delay: 0.9s;
+}
+
+.ls-sc-widget__launcher svg {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .ls-sc-widget__launcher:hover {
-    filter: brightness(0.92);
-    transform: translateY(-2px);
+    filter: brightness(0.95);
+    transform: translateY(-3px) scale(1.07);
+    box-shadow: 0 14px 32px rgba(37, 99, 235, 0.42);
+}
+
+.ls-sc-widget__launcher:hover svg {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+.ls-sc-widget__launcher:active {
+    transform: scale(0.95);
+}
+
+.ls-sc-widget.ls-sc-widget--open .ls-sc-widget__launcher svg {
+    transform: scale(0.92);
+}
+
+@keyframes lsScPulseRing {
+    0% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+    38% {
+        transform: scale(1.52);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.52);
+        opacity: 0;
+    }
+}
+
+@keyframes lsScWindowPop {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .ls-sc-widget__badge {
@@ -113,6 +173,7 @@
 
 .ls-sc-widget.ls-sc-widget--open .ls-sc-widget__window {
     display: flex;
+    animation: lsScWindowPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ls-sc-widget__dropzone {

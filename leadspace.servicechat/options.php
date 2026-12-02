@@ -109,8 +109,8 @@ $uiFields = [
 $tabList = [
     [
         'DIV' => 'edit1',
-        'TAB' => 'Настройки Битрикс24',
-        'TITLE' => 'Подключение открытой линии Битрикс24',
+        'TAB' => 'Настройки',
+        'TITLE' => 'Настройки онлайн-чата и подключения',
     ],
     [
         'DIV' => 'edit2',
@@ -119,6 +119,11 @@ $tabList = [
     ],
     [
         'DIV' => 'edit3',
+        'TAB' => 'Внешняя интеграция',
+        'TITLE' => 'Интеграция с внешней системой через handler URL',
+    ],
+    [
+        'DIV' => 'edit4',
         'TAB' => Loc::getMessage('MAIN_TAB_RIGHTS') ?: 'Доступ',
         'TITLE' => Loc::getMessage('MAIN_TAB_TITLE_RIGHTS') ?: 'Права доступа',
     ],
@@ -177,6 +182,13 @@ if ($request->isPost() && check_bitrix_sessid() && $canWrite) {
             }
             Option::set($moduleId, 'ui_chat_bg_image', $bgImageUrl);
         }
+
+        Option::set(
+            $moduleId,
+            'external_integration_enabled',
+            $request->getPost('external_integration_enabled') === 'Y' ? 'Y' : 'N'
+        );
+        Option::set($moduleId, 'external_handler_url', trim((string) $request->getPost('external_handler_url')));
     }
 
     if (($request->getPost('save') !== null || $request->getPost('Update') !== null) && (string) $request->get('back_url_settings') !== '') {
@@ -345,6 +357,63 @@ $tabControl->Begin();
                     </label>
                 </div>
             <?php endif; ?>
+        </td>
+    </tr>
+    <?php
+
+    $tabControl->BeginNextTab();
+    $extEnabled = Option::get($moduleId, 'external_integration_enabled', 'N') === 'Y';
+    $extHandlerUrl = (string) Option::get($moduleId, 'external_handler_url', '');
+    ?>
+    <tr>
+        <td colspan="2" style="padding: 12px 10px;">
+            <div style="background: #f8fafc; border: 1px solid #d9e1ea; border-radius: 6px; padding: 14px; line-height: 1.55; font-size: 13px;">
+                <div style="font-weight: 600; margin-bottom: 6px;">Передача данных во внешнюю систему (не только Битрикс24)</div>
+                <div style="color: #475569;">
+                    При отправке сообщения пользователем модуль отправит <code>POST</code> JSON на указанный <b>Handler URL</b> с полями:
+                    <code>event</code>, <code>message</code> (<code>id</code>, <code>text</code>, <code>createdAt</code>),
+                    <code>files</code> (<code>url</code>, <code>name</code>, <code>isImage</code>),
+                    <code>user</code> (<code>id</code>, <code>origin_id</code>, <code>name</code>, <code>lastName</code>, <code>secondName</code>, <code>fullName</code>, <code>email</code>, <code>phone</code>, <code>login</code>),
+                    <code>session</code> (<code>id</code>, <code>userId</code>).
+                </div>
+                <div style="color: #475569; margin-top: 6px;">
+                    Чтобы вернуть ответ оператора обратно в чат на сайте, отправьте <code>POST</code> на:<br>
+                    <code><?= HtmlFilter::encode($fullWebhookUrl) ?></code><br>
+                    с параметрами <code>data[PARAMS][EXTERNAL_CHAT_ID]=site_user_&lt;ID&gt;</code>, <code>data[PARAMS][MESSAGE]=текст</code>, <code>data[USER][NAME]=Имя</code>.
+                </div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td width="40%" class="adm-detail-content-cell-l" valign="top">
+            <label for="external_integration_enabled">Включить внешнюю интеграцию:</label>
+        </td>
+        <td width="60%" class="adm-detail-content-cell-r">
+            <input
+                type="checkbox"
+                id="external_integration_enabled"
+                name="external_integration_enabled"
+                value="Y"
+                <?= $extEnabled ? 'checked' : '' ?>
+            >
+        </td>
+    </tr>
+    <tr>
+        <td width="40%" class="adm-detail-content-cell-l" valign="top">
+            <label for="external_handler_url">URL handler внешней системы:</label>
+        </td>
+        <td width="60%" class="adm-detail-content-cell-r">
+            <input
+                type="text"
+                id="external_handler_url"
+                name="external_handler_url"
+                value="<?= HtmlFilter::encode($extHandlerUrl) ?>"
+                size="60"
+                placeholder="https://your-service.ru/api/chat/handler"
+            >
+            <div style="margin-top: 4px; color: #666; font-size: 12px;">
+                Адрес обработчика, куда будут передаваться все данные о пользователе, сессии, сообщении и файлах.
+            </div>
         </td>
     </tr>
     <?php

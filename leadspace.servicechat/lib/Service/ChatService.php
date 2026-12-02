@@ -97,7 +97,64 @@ final class ChatService
             );
         }
 
+        if ($settings->isExternalConfigured()) {
+            $this->sendToExternalHandler(
+                $settings->externalHandlerUrl,
+                $settings->outgoingSecret,
+                $user,
+                $session,
+                $messageDto,
+                $cleanText,
+                $attachments
+            );
+        }
+
         return $messageDto;
+    }
+
+    /**
+     * @param list<array{url: string, name: string, isImage: bool}> $attachments
+     */
+    private function sendToExternalHandler(
+        string $handlerUrl,
+        string $secret,
+        UserInfoDto $user,
+        SessionDto $session,
+        MessageDto $message,
+        string $cleanText,
+        array $attachments = [],
+    ): void {
+        $httpClient = new HttpClient(['socketTimeout' => 10, 'streamTimeout' => 10]);
+        $httpClient->setHeader('Content-Type', 'application/json');
+        if ($secret !== '') {
+            $httpClient->setHeader('X-Webhook-Secret', $secret);
+        }
+
+        $httpClient->post($handlerUrl, Json::encode([
+            'event' => 'message.new',
+            'secret' => $secret,
+            'message' => [
+                'id' => $message->id,
+                'text' => $cleanText,
+                'createdAt' => $message->createdAt,
+            ],
+            'files' => $attachments,
+            'user' => [
+                'id' => $user->id,
+                'origin_id' => $user->getOriginId(),
+                'name' => $user->name,
+                'lastName' => $user->lastName,
+                'secondName' => $user->secondName,
+                'fullName' => $user->getFullName(),
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'login' => $user->login,
+            ],
+            'session' => [
+                'id' => $session->id,
+                'userId' => $session->userId,
+            ],
+        ]));
     }
 
     /**

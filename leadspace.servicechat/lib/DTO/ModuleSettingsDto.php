@@ -20,7 +20,15 @@ final readonly class ModuleSettingsDto
         public string $uiInputBg = '#ffffff',
         public string $uiInputText = '#0f172a',
         public string $uiWidgetPosition = 'bottom-right',
+        public bool $externalIntegrationEnabled = false,
+        public string $externalHandlerUrl = '',
+        public string $externalHandlerSecret = '',
     ) {
+    }
+
+    public function isExternalConfigured(): bool
+    {
+        return $this->externalIntegrationEnabled && $this->externalHandlerUrl !== '';
     }
 
     public function isConnectorConfigured(): bool

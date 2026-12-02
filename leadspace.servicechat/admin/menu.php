@@ -17,7 +17,7 @@ return [
     'parent_menu' => 'global_menu_services',
     'section' => 'leadspace_servicechat',
     'sort' => 200,
-    'text' => 'Онлайн-чат (Битрикс24)',
+    'text' => 'Онлайн-чат',
     'title' => 'Настройки онлайн-чата leadspace.servicechat',
     'icon' => 'im_menu_icon',
     'page_icon' => 'im_page_icon',
