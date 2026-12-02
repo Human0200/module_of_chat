@@ -25,16 +25,20 @@ final class ChatService
     ) {
     }
 
-    public function getUserInfo(int $userId): ?UserInfoDto
+    public function getUserInfo(int $userId, ?UserInfoDto $guestUser = null): ?UserInfoDto
     {
+        if ($guestUser !== null && $userId < 0) {
+            return $guestUser;
+        }
+
         return $this->userInfoRepository->findById($userId);
     }
 
-    public function ensureSession(int $userId): SessionDto
+    public function ensureSession(int $userId, ?UserInfoDto $guestUser = null): SessionDto
     {
-        $user = $this->userInfoRepository->findById($userId);
+        $user = $this->getUserInfo($userId, $guestUser);
         if ($user === null) {
-            throw new SystemException('Authorized user not found.');
+            throw new SystemException('User not found.');
         }
 
         $session = $this->sessionRepository->findByUserId($userId);
@@ -48,9 +52,9 @@ final class ChatService
     /**
      * @return list<MessageDto>
      */
-    public function getMessages(int $userId, int $afterId = 0, bool $syncFromBitrix24 = true): array
+    public function getMessages(int $userId, int $afterId = 0, ?UserInfoDto $guestUser = null): array
     {
-        $session = $this->ensureSession($userId);
+        $session = $this->ensureSession($userId, $guestUser);
 
         return $this->messageRepository->findBySessionId($session->id, $afterId);
     }
@@ -58,19 +62,19 @@ final class ChatService
     /**
      * @param list<array{url: string, name: string, isImage: bool}> $attachments
      */
-    public function sendMessage(int $userId, string $text, array $attachments = []): MessageDto
+    public function sendMessage(int $userId, string $text, array $attachments = [], ?UserInfoDto $guestUser = null): MessageDto
     {
         $cleanText = trim($text);
         if ($cleanText === '' && $attachments === []) {
             throw new SystemException('Message text or file is required.');
         }
 
-        $user = $this->userInfoRepository->findById($userId);
+        $user = $this->getUserInfo($userId, $guestUser);
         if ($user === null) {
-            throw new SystemException('Authorized user not found.');
+            throw new SystemException('User not found.');
         }
 
-        $session = $this->ensureSession($userId);
+        $session = $this->ensureSession($userId, $guestUser);
         $settings = $this->settingsRepository->getSettings();
 
         $storedText = $cleanText;
@@ -236,7 +240,7 @@ final class ChatService
         array $attachments = [],
     ): bool {
         $cleanText = trim($text);
-        if ($siteUserId <= 0 || ($cleanText === '' && $attachments === [])) {
+        if ($siteUserId === 0 || ($cleanText === '' && $attachments === [])) {
             return false;
         }
 

@@ -8,6 +8,7 @@ use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Engine\Controller;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Error;
+use Leadspace\Servicechat\DTO\UserInfoDto;
 use Leadspace\Servicechat\Http\Response\ChatResponseMapper;
 use Leadspace\Servicechat\Service\Container;
 
@@ -15,29 +16,61 @@ final class Chat extends Controller
 {
     public function configureActions(): array
     {
-        return [
-            'init' => [
-                'prefilters' => [
-                    new ActionFilter\Authentication(),
-                    new ActionFilter\HttpMethod([ActionFilter\HttpMethod::METHOD_POST]),
-                    new ActionFilter\Csrf(),
-                ],
+        $postCsrf = [
+            'prefilters' => [
+                new ActionFilter\HttpMethod([ActionFilter\HttpMethod::METHOD_POST]),
+                new ActionFilter\Csrf(),
             ],
-            'sendMessage' => [
-                'prefilters' => [
-                    new ActionFilter\Authentication(),
-                    new ActionFilter\HttpMethod([ActionFilter\HttpMethod::METHOD_POST]),
-                    new ActionFilter\Csrf(),
-                ],
-            ],
-            'getMessages' => [
-                'prefilters' => [
-                    new ActionFilter\Authentication(),
-                    new ActionFilter\HttpMethod([ActionFilter\HttpMethod::METHOD_POST]),
-                    new ActionFilter\Csrf(),
-                ],
+            '-prefilters' => [
+                ActionFilter\Authentication::class,
             ],
         ];
+
+        return [
+            'init' => $postCsrf,
+            'registerGuest' => $postCsrf,
+            'sendMessage' => $postCsrf,
+            'getMessages' => $postCsrf,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function registerGuestAction(string $fullName = '', string $phone = ''): ?array
+    {
+        $cleanName = trim($fullName);
+        $cleanPhone = trim($phone);
+
+        if ($cleanName === '') {
+            $this->addError(new Error('Укажите ваше ФИО.', 'INVALID_NAME'));
+
+            return null;
+        }
+
+        if (strlen(preg_replace('/\D+/', '', $cleanPhone) ?? '') < 6) {
+            $this->addError(new Error('Укажите корректный номер телефона.', 'INVALID_PHONE'));
+
+            return null;
+        }
+
+        try {
+            $container = Container::getInstance();
+            $guestUser = $container->getGuestSessionService()->registerGuest($cleanName, $cleanPhone);
+            $chatService = $container->getChatService();
+            $session = $chatService->ensureSession($guestUser->id, $guestUser);
+            $messages = $chatService->getMessages($guestUser->id, 0, $guestUser);
+
+            return [
+                'user' => ChatResponseMapper::mapUserInfo($guestUser),
+                'session' => ChatResponseMapper::mapSession($session),
+                'messages' => ChatResponseMapper::mapMessageList($messages),
+            ];
+        } catch (\Throwable $e) {
+            $this->addError(new Error($e->getMessage(), 'GUEST_REGISTER_ERROR'));
+
+            return null;
+        }
     }
 
     /**
@@ -45,24 +78,24 @@ final class Chat extends Controller
      */
     public function initAction(): ?array
     {
-        $userId = (int) CurrentUser::get()->getId();
-        if ($userId <= 0) {
-            $this->addError(new Error('Доступ запрещён: требуется авторизация.', 'UNAUTHORIZED'));
+        [$actorId, $guestUser] = $this->resolveActor();
+        if ($actorId === 0) {
+            $this->addError(new Error('Представьтесь, чтобы начать диалог.', 'GUEST_REGISTRATION_REQUIRED'));
 
             return null;
         }
 
         try {
             $chatService = Container::getInstance()->getChatService();
-            $userInfo = $chatService->getUserInfo($userId);
+            $userInfo = $chatService->getUserInfo($actorId, $guestUser);
             if ($userInfo === null) {
                 $this->addError(new Error('Пользователь не найден.', 'USER_NOT_FOUND'));
 
                 return null;
             }
 
-            $session = $chatService->ensureSession($userId);
-            $messages = $chatService->getMessages($userId, 0, true);
+            $session = $chatService->ensureSession($actorId, $guestUser);
+            $messages = $chatService->getMessages($actorId, 0, $guestUser);
 
             return [
                 'user' => ChatResponseMapper::mapUserInfo($userInfo),
@@ -81,9 +114,9 @@ final class Chat extends Controller
      */
     public function sendMessageAction(string $text = ''): ?array
     {
-        $userId = (int) CurrentUser::get()->getId();
-        if ($userId <= 0) {
-            $this->addError(new Error('Доступ запрещён: требуется авторизация.', 'UNAUTHORIZED'));
+        [$actorId, $guestUser] = $this->resolveActor();
+        if ($actorId === 0) {
+            $this->addError(new Error('Представьтесь, чтобы отправить сообщение.', 'GUEST_REGISTRATION_REQUIRED'));
 
             return null;
         }
@@ -98,7 +131,7 @@ final class Chat extends Controller
 
         try {
             $chatService = Container::getInstance()->getChatService();
-            $message = $chatService->sendMessage($userId, $text, $attachments);
+            $message = $chatService->sendMessage($actorId, $text, $attachments, $guestUser);
 
             return [
                 'message' => ChatResponseMapper::mapMessage($message),
@@ -108,6 +141,48 @@ final class Chat extends Controller
 
             return null;
         }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getMessagesAction(int $afterId = 0): ?array
+    {
+        [$actorId, $guestUser] = $this->resolveActor();
+        if ($actorId === 0) {
+            return ['messages' => []];
+        }
+
+        try {
+            $chatService = Container::getInstance()->getChatService();
+            $messages = $chatService->getMessages($actorId, $afterId, $guestUser);
+
+            return [
+                'messages' => ChatResponseMapper::mapMessageList($messages),
+            ];
+        } catch (\Throwable $e) {
+            $this->addError(new Error($e->getMessage(), 'GET_MESSAGES_ERROR'));
+
+            return null;
+        }
+    }
+
+    /**
+     * @return array{0: int, 1: ?UserInfoDto}
+     */
+    private function resolveActor(): array
+    {
+        $userId = (int) CurrentUser::get()->getId();
+        if ($userId > 0) {
+            return [$userId, null];
+        }
+
+        $guest = Container::getInstance()->getGuestSessionService()->getGuestUser();
+        if ($guest !== null) {
+            return [$guest->id, $guest];
+        }
+
+        return [0, null];
     }
 
     /**
@@ -170,31 +245,5 @@ final class Chat extends Controller
         }
 
         return $attachments;
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    public function getMessagesAction(int $afterId = 0): ?array
-    {
-        $userId = (int) CurrentUser::get()->getId();
-        if ($userId <= 0) {
-            $this->addError(new Error('Доступ запрещён: требуется авторизация.', 'UNAUTHORIZED'));
-
-            return null;
-        }
-
-        try {
-            $chatService = Container::getInstance()->getChatService();
-            $messages = $chatService->getMessages($userId, $afterId, true);
-
-            return [
-                'messages' => ChatResponseMapper::mapMessageList($messages),
-            ];
-        } catch (\Throwable $e) {
-            $this->addError(new Error($e->getMessage(), 'GET_MESSAGES_ERROR'));
-
-            return null;
-        }
     }
 }

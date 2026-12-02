@@ -14,7 +14,7 @@ final class SessionRepository implements SessionRepositoryInterface
 {
     public function findByUserId(int $userId): ?SessionDto
     {
-        if ($userId <= 0) {
+        if ($userId === 0) {
             return null;
         }
 

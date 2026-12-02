@@ -14,6 +14,7 @@ $userName = HtmlFilter::encode((string) ($arResult['USER_INFO']['fullName'] ?? '
 $placeholder = HtmlFilter::encode($arResult['PLACEHOLDER_TEXT']);
 $greeting = HtmlFilter::encode((string) ($arResult['GREETING_MESSAGE'] ?? ''));
 $ui = is_array($arResult['UI'] ?? null) ? $arResult['UI'] : [];
+$needsGuestForm = !empty($arResult['NEEDS_GUEST_FORM']);
 $primaryColor = HtmlFilter::encode((string) ($ui['primaryColor'] ?? '#2563eb'));
 $headerBg = HtmlFilter::encode((string) ($ui['headerBg'] ?? '#ffffff'));
 $headerText = HtmlFilter::encode((string) ($ui['headerText'] ?? '#0f172a'));
@@ -35,12 +36,30 @@ if ($chatBgImage !== '') {
             <span class="ls-sc-dialog__status-dot"></span>
             <div>
                 <div class="ls-sc-dialog__title"><?= $title ?></div>
-                <div class="ls-sc-dialog__subtitle">Вы вошли как <?= $userName ?></div>
+                <div class="ls-sc-dialog__subtitle" data-role="subtitle">
+                    <?= $needsGuestForm ? 'Заполните данные для начала диалога' : ('Вы вошли как ' . $userName) ?>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="ls-sc-dialog__messages" data-role="messages">
+        <?php if ($needsGuestForm): ?>
+            <div class="ls-sc-dialog__guest-card" data-role="guest-card">
+                <div class="ls-sc-dialog__guest-title">Представьтесь, чтобы начать диалог</div>
+                <form class="ls-sc-dialog__guest-form" data-role="guest-form">
+                    <div class="ls-sc-dialog__guest-field">
+                        <label>ФИО</label>
+                        <input type="text" name="fullName" data-role="guest-name" placeholder="Иван Иванов" required>
+                    </div>
+                    <div class="ls-sc-dialog__guest-field">
+                        <label>Телефон</label>
+                        <input type="tel" name="phone" data-role="guest-phone" placeholder="+7 (999) 123-45-67" required>
+                    </div>
+                    <button type="submit" class="ls-sc-dialog__guest-btn" data-role="guest-submit">Начать чат</button>
+                </form>
+            </div>
+        <?php endif; ?>
         <?php if ($greeting !== ''): ?>
             <div class="ls-sc-msg ls-sc-msg--out">
                 <div class="ls-sc-msg__author">Поддержка</div>
@@ -90,7 +109,7 @@ if ($chatBgImage !== '') {
 
     <div class="ls-sc-dialog__error" data-role="error" style="display: none;"></div>
 
-    <div class="ls-sc-dialog__composer-wrap">
+    <div class="ls-sc-dialog__composer-wrap" data-role="composer-wrap"<?= $needsGuestForm ? ' style="display: none;"' : '' ?>>
         <form class="ls-sc-dialog__composer" data-role="form">
             <div class="ls-sc-dialog__pending" data-role="pending" style="display: none;"></div>
 
@@ -149,7 +168,8 @@ BX.ready(function () {
         new window.LeadspaceServiceChatDialog({
             rootId: <?= Json::encode($arResult['UID']) ?>,
             messages: <?= Json::encode($arResult['MESSAGES']) ?>,
-            pollIntervalMs: <?= (int) $arResult['POLL_INTERVAL_MS'] ?>
+            pollIntervalMs: <?= (int) $arResult['POLL_INTERVAL_MS'] ?>,
+            needsGuestForm: <?= $needsGuestForm ? 'true' : 'false' ?>
         });
     }
 });

@@ -12,6 +12,7 @@ use Leadspace\Servicechat\Repository\UserInfoRepository;
 use Leadspace\Servicechat\Service\Bitrix24WebhookClient;
 use Leadspace\Servicechat\Service\ChatService;
 use Leadspace\Servicechat\Service\Container;
+use Leadspace\Servicechat\Service\GuestSessionService;
 use Psr\Log\NullLogger;
 
 return [
@@ -57,6 +58,9 @@ return [
             ],
             'leadspace.servicechat.service.b24_client' => [
                 'className' => Bitrix24WebhookClient::class,
+            ],
+            'leadspace.servicechat.service.guest_session' => [
+                'className' => GuestSessionService::class,
             ],
             'leadspace.servicechat.service.chat' => [
                 'constructor' => static function (): ChatService {

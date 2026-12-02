@@ -14,6 +14,7 @@ $userName = HtmlFilter::encode((string) ($arResult['USER_INFO']['fullName'] ?? '
 $placeholder = HtmlFilter::encode($arResult['PLACEHOLDER_TEXT']);
 $greeting = HtmlFilter::encode((string) ($arResult['GREETING_MESSAGE'] ?? ''));
 $ui = is_array($arResult['UI'] ?? null) ? $arResult['UI'] : [];
+$needsGuestForm = !empty($arResult['NEEDS_GUEST_FORM']);
 $primaryColor = HtmlFilter::encode((string) ($ui['primaryColor'] ?? '#2563eb'));
 $headerBg = HtmlFilter::encode((string) ($ui['headerBg'] ?? '#ffffff'));
 $headerText = HtmlFilter::encode((string) ($ui['headerText'] ?? '#0f172a'));
@@ -38,13 +39,31 @@ if ($chatBgImage !== '') {
                 <span class="ls-sc-widget__status-dot"></span>
                 <div>
                     <div class="ls-sc-widget__title"><?= $title ?></div>
-                    <div class="ls-sc-widget__subtitle"><?= $userName ?></div>
+                    <div class="ls-sc-widget__subtitle" data-role="subtitle">
+                        <?= $needsGuestForm ? 'Представьтесь для начала диалога' : $userName ?>
+                    </div>
                 </div>
             </div>
             <button type="button" class="ls-sc-widget__close" data-role="close" aria-label="Свернуть">&times;</button>
         </div>
 
         <div class="ls-sc-widget__messages" data-role="messages">
+            <?php if ($needsGuestForm): ?>
+                <div class="ls-sc-widget__guest-card" data-role="guest-card">
+                    <div class="ls-sc-widget__guest-title">Представьтесь, чтобы начать диалог</div>
+                    <form class="ls-sc-widget__guest-form" data-role="guest-form">
+                        <div class="ls-sc-widget__guest-field">
+                            <label>ФИО</label>
+                            <input type="text" name="fullName" data-role="guest-name" placeholder="Иван Иванов" required>
+                        </div>
+                        <div class="ls-sc-widget__guest-field">
+                            <label>Телефон</label>
+                            <input type="tel" name="phone" data-role="guest-phone" placeholder="+7 (999) 123-45-67" required>
+                        </div>
+                        <button type="submit" class="ls-sc-widget__guest-btn" data-role="guest-submit">Начать чат</button>
+                    </form>
+                </div>
+            <?php endif; ?>
             <?php if ($greeting !== ''): ?>
                 <div class="ls-sc-wmsg ls-sc-wmsg--out">
                     <div class="ls-sc-wmsg__author">Поддержка</div>
@@ -94,7 +113,7 @@ if ($chatBgImage !== '') {
 
         <div class="ls-sc-widget__error" data-role="error" style="display: none;"></div>
 
-        <div class="ls-sc-widget__composer-wrap">
+        <div class="ls-sc-widget__composer-wrap" data-role="composer-wrap"<?= $needsGuestForm ? ' style="display: none;"' : '' ?>>
             <form class="ls-sc-widget__composer" data-role="form">
                 <div class="ls-sc-widget__pending" data-role="pending" style="display: none;"></div>
 
@@ -161,7 +180,8 @@ BX.ready(function () {
         new window.LeadspaceServiceChatWidget({
             rootId: <?= Json::encode($arResult['UID']) ?>,
             messages: <?= Json::encode($arResult['MESSAGES']) ?>,
-            pollIntervalMs: <?= (int) $arResult['POLL_INTERVAL_MS'] ?>
+            pollIntervalMs: <?= (int) $arResult['POLL_INTERVAL_MS'] ?>,
+            needsGuestForm: <?= $needsGuestForm ? 'true' : 'false' ?>
         });
     }
 });

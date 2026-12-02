@@ -325,3 +325,68 @@
     font-weight: 600;
     box-shadow: 0 10px 25px rgba(37, 99, 235, 0.16);
 }
+
+.ls-sc-dialog__guest-card {
+    margin: auto;
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.ls-sc-dialog__guest-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.ls-sc-dialog__guest-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ls-sc-dialog__guest-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.ls-sc-dialog__guest-field input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #0f172a;
+    outline: none;
+}
+
+.ls-sc-dialog__guest-field input:focus {
+    border-color: var(--ls-sc-primary, #2563eb);
+}
+
+.ls-sc-dialog__guest-btn {
+    margin-top: 4px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--ls-sc-primary, #2563eb);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ls-sc-dialog__guest-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

@@ -138,6 +138,18 @@ final class Webhook extends Controller
                     $attachments
                 );
             }
+        } elseif (str_starts_with($externalChatId, 'site_guest_')) {
+            $guestUserId = -(int) substr($externalChatId, strlen('site_guest_'));
+            if ($guestUserId < 0) {
+                $saved = $chatService->handleConnectorOperatorMessage(
+                    $guestUserId,
+                    $chatId,
+                    $messageId,
+                    $authorName,
+                    $messageText,
+                    $attachments
+                );
+            }
         } elseif ($chatId > 0) {
             $saved = $chatService->handleOutgoingWebhookMessage($chatId, $messageId, $authorName, $messageText);
         }

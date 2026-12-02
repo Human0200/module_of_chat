@@ -34,6 +34,10 @@ final readonly class UserInfoDto
 
     public function getOriginId(): string
     {
+        if ($this->id < 0) {
+            return 'site_guest_' . abs($this->id);
+        }
+
         return 'site_user_' . $this->id;
     }
 }

@@ -19,14 +19,23 @@
         this.fileInput = this.root.querySelector('[data-role="file-input"]');
         this.pendingBox = this.root.querySelector('[data-role="pending"]');
         this.errorBox = this.root.querySelector('[data-role="error"]');
+        this.composerWrap = this.root.querySelector('[data-role="composer-wrap"]');
+        this.subtitleEl = this.root.querySelector('[data-role="subtitle"]');
+        this.guestCard = this.root.querySelector('[data-role="guest-card"]');
+        this.guestForm = this.root.querySelector('[data-role="guest-form"]');
+        this.guestNameInput = this.root.querySelector('[data-role="guest-name"]');
+        this.guestPhoneInput = this.root.querySelector('[data-role="guest-phone"]');
+        this.guestSubmitBtn = this.root.querySelector('[data-role="guest-submit"]');
 
         this.isOpen = false;
+        this.needsGuestForm = Boolean(config.needsGuestForm);
         this.unreadCount = 0;
         this.pendingFiles = [];
         this.dragDepth = 0;
         this.lastMessageId = 0;
         this.knownIds = {};
         this.pollIntervalMs = Math.max(2000, parseInt(config.pollIntervalMs || 5000, 10));
+        this.pollTimer = null;
         this.isSending = false;
 
         if (Array.isArray(config.messages)) {
@@ -43,7 +52,9 @@
 
         this.bindEvents();
         this.updateSendState();
-        this.startPolling();
+        if (!this.needsGuestForm) {
+            this.startPolling();
+        }
     }
 
     LeadspaceServiceChatWidget.prototype.bindEvents = function () {
@@ -61,6 +72,13 @@
             e.preventDefault();
             self.sendMessage();
         });
+
+        if (this.guestForm) {
+            this.guestForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                self.registerGuest();
+            });
+        }
 
         this.input.addEventListener('input', function () {
             self.updateSendState();
@@ -235,6 +253,60 @@
         this.errorBox.style.display = 'block';
     };
 
+    LeadspaceServiceChatWidget.prototype.registerGuest = function () {
+        var self = this;
+        var fullName = this.guestNameInput ? (this.guestNameInput.value || '').trim() : '';
+        var phone = this.guestPhoneInput ? (this.guestPhoneInput.value || '').trim() : '';
+        if (!fullName || !phone) {
+            this.showError('Укажите ФИО и телефон.');
+            return;
+        }
+
+        if (this.guestSubmitBtn) {
+            this.guestSubmitBtn.disabled = true;
+        }
+        this.showError('');
+
+        BX.ajax.runAction('leadspace:servicechat.api.Chat.registerGuest', {
+            data: {
+                fullName: fullName,
+                phone: phone
+            }
+        }).then(function (response) {
+            if (self.guestSubmitBtn) {
+                self.guestSubmitBtn.disabled = false;
+            }
+            self.needsGuestForm = false;
+            if (self.guestCard) {
+                self.guestCard.style.display = 'none';
+            }
+            if (self.composerWrap) {
+                self.composerWrap.style.display = '';
+            }
+            if (self.subtitleEl && response && response.data && response.data.user) {
+                self.subtitleEl.textContent = response.data.user.fullName || fullName;
+            }
+            if (response && response.data && Array.isArray(response.data.messages)) {
+                response.data.messages.forEach(function (msg) {
+                    self.appendMessage(msg);
+                });
+            }
+            self.startPolling();
+            self.scrollToBottom();
+            if (self.input) {
+                self.input.focus();
+            }
+        }, function (response) {
+            if (self.guestSubmitBtn) {
+                self.guestSubmitBtn.disabled = false;
+            }
+            var errMsg = (response && response.errors && response.errors[0] && response.errors[0].message)
+                ? response.errors[0].message
+                : 'Не удалось начать диалог.';
+            self.showError(errMsg);
+        });
+    };
+
     LeadspaceServiceChatWidget.prototype.sendMessage = function () {
         var self = this;
         var text = (this.input.value || '').trim();
@@ -278,8 +350,11 @@
     };
 
     LeadspaceServiceChatWidget.prototype.startPolling = function () {
+        if (this.pollTimer !== null) {
+            return;
+        }
         var self = this;
-        window.setInterval(function () {
+        this.pollTimer = window.setInterval(function () {
             self.fetchNewMessages();
         }, this.pollIntervalMs);
     };

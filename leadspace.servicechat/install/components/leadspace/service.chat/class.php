@@ -25,15 +25,6 @@ final class LeadspaceServiceChatComponent extends CBitrixComponent
     {
         global $USER;
 
-        if (!is_object($USER) || !$USER->IsAuthorized()) {
-            return;
-        }
-
-        $userId = (int) CurrentUser::get()->getId();
-        if ($userId <= 0) {
-            return;
-        }
-
         if (!Loader::includeModule('leadspace.servicechat')) {
             return;
         }
@@ -44,20 +35,42 @@ final class LeadspaceServiceChatComponent extends CBitrixComponent
         $chatService = $container->getChatService();
         $settings = $container->getSettingsRepository()->getSettings();
 
-        $userInfo = $chatService->getUserInfo($userId);
-        if ($userInfo === null) {
-            return;
+        $isAuthorized = is_object($USER) && $USER->IsAuthorized();
+        $userId = $isAuthorized ? (int) CurrentUser::get()->getId() : 0;
+        $guestUser = (!$isAuthorized || $userId <= 0)
+            ? $container->getGuestSessionService()->getGuestUser()
+            : null;
+
+        $needsGuestForm = false;
+        $userInfo = null;
+        $session = null;
+        $messages = [];
+
+        if ($userId > 0) {
+            $userInfo = $chatService->getUserInfo($userId);
+            if ($userInfo === null) {
+                return;
+            }
+            $session = $chatService->ensureSession($userId);
+            $messages = $chatService->getMessages($userId, 0);
+        } elseif ($guestUser !== null) {
+            $userInfo = $guestUser;
+            $session = $chatService->ensureSession($guestUser->id, $guestUser);
+            $messages = $chatService->getMessages($guestUser->id, 0, $guestUser);
+        } else {
+            $needsGuestForm = true;
         }
 
-        $session = $chatService->ensureSession($userId);
-        $messages = $chatService->getMessages($userId, 0, true);
+        $uidSeed = $this->GetName() . $this->GetTemplateName() . ($userId > 0 ? $userId : ($guestUser?->id ?? 'guest'));
 
         $this->arResult = [
-            'UID' => 'ls-sc-' . substr(md5($this->GetName() . $this->GetTemplateName() . $userId), 0, 8),
+            'UID' => 'ls-sc-' . substr(md5($uidSeed), 0, 8),
             'CHAT_TITLE' => $this->arParams['CHAT_TITLE'],
             'PLACEHOLDER_TEXT' => $this->arParams['PLACEHOLDER_TEXT'],
-            'USER_INFO' => ChatResponseMapper::mapUserInfo($userInfo),
-            'SESSION' => ChatResponseMapper::mapSession($session),
+            'IS_AUTHORIZED' => $userId > 0,
+            'NEEDS_GUEST_FORM' => $needsGuestForm,
+            'USER_INFO' => $userInfo !== null ? ChatResponseMapper::mapUserInfo($userInfo) : ['fullName' => 'Гость'],
+            'SESSION' => $session !== null ? ChatResponseMapper::mapSession($session) : null,
             'MESSAGES' => ChatResponseMapper::mapMessageList($messages),
             'POLL_INTERVAL_MS' => $settings->pollIntervalSeconds * 1000,
             'GREETING_MESSAGE' => $settings->greetingMessage,

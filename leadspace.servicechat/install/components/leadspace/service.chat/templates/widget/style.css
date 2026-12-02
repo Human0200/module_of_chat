@@ -493,3 +493,67 @@
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+.ls-sc-widget__guest-card {
+    margin: auto;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.ls-sc-widget__guest-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.ls-sc-widget__guest-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ls-sc-widget__guest-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.ls-sc-widget__guest-field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+    outline: none;
+}
+
+.ls-sc-widget__guest-field input:focus {
+    border-color: var(--ls-sc-primary, #2563eb);
+}
+
+.ls-sc-widget__guest-btn {
+    margin-top: 2px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--ls-sc-primary, #2563eb);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ls-sc-widget__guest-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

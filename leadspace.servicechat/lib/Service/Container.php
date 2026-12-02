@@ -42,6 +42,11 @@ final class Container
         return $this->get('repository.settings');
     }
 
+    public function getGuestSessionService(): GuestSessionService
+    {
+        return $this->get('service.guest_session');
+    }
+
     private function normalizeServiceName(string $serviceName): string
     {
         if (str_starts_with($serviceName, 'leadspace.servicechat.')) {
