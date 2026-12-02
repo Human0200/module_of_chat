@@ -1,0 +1,5 @@
+<?php
+
+$MESS['LEADSPACE_SERVICECHAT_SAVE_OPTIONS'] = 'Сохранить настройки';
+$MESS['LEADSPACE_SERVICECHAT_SAVE_SQL_DATA'] = 'Сохранить данные базы';
+$MESS['LEADSPACE_SERVICECHAT_UNINSTALL_SUBMIT'] = 'Удалить';

@@ -1,0 +1,16 @@
+.DS_Store
+*.log
+*.zip
+
+# Secrets and local environment files
+.env
+.env.local
+.vscode/sftp.json
+
+# SQLite / runtime storage
+b24-connector-app/storage/*.sqlite
+b24-connector-app/storage/*.db
+
+# Dependencies
+vendor/
+node_modules/

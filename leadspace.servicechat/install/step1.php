@@ -1,0 +1,23 @@
+<?php
+
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
+    die();
+}
+
+use Bitrix\Main\Application;
+use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Text\HtmlFilter;
+
+$request = Application::getInstance()->getContext()->getRequest();
+?>
+
+<form action="<?= HtmlFilter::encode($request->getRequestUri()) ?>" name="form1" method="post">
+    <?= bitrix_sessid_post() ?>
+    <input type="hidden" name="lang" value="<?= LANGUAGE_ID ?>" />
+    <input type="hidden" name="id" value="leadspace.servicechat" />
+    <input type="hidden" name="install" value="Y" />
+    <input type="hidden" name="step" value="2" />
+    <div>
+        <input type="submit" name="install" value="<?= Loc::getMessage('MOD_INSTALL') ?>" />
+    </div>
+</form>

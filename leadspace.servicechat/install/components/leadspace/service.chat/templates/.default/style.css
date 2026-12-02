@@ -1,0 +1,327 @@
+.ls-sc-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 600px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background-color: var(--ls-sc-chat-bg, #eef2f6);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+    background-size: 18px 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.ls-sc-dialog.has-bg-image {
+    background-image: var(--ls-sc-chat-bg-image);
+    background-size: cover;
+    background-position: center;
+}
+
+.ls-sc-dialog *,
+.ls-sc-dialog *::before,
+.ls-sc-dialog *::after {
+    box-sizing: border-box;
+}
+
+.ls-sc-dialog__header {
+    padding: 15px 20px;
+    background: var(--ls-sc-header-bg, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
+    color: var(--ls-sc-header-text, #0f172a);
+}
+
+.ls-sc-dialog__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.ls-sc-dialog__status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    flex-shrink: 0;
+}
+
+.ls-sc-dialog__title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ls-sc-header-text, #0f172a);
+}
+
+.ls-sc-dialog__subtitle {
+    font-size: 12px;
+    color: var(--ls-sc-header-text, #64748b);
+    opacity: 0.72;
+}
+
+.ls-sc-dialog__messages {
+    flex: 1;
+    padding: 18px 20px;
+    overflow-y: auto;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ls-sc-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 72%;
+}
+
+.ls-sc-msg--in {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.ls-sc-msg--out {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.ls-sc-msg__author {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 4px;
+    padding: 0 4px;
+}
+
+.ls-sc-msg__bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.48;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.ls-sc-msg--in .ls-sc-msg__bubble {
+    background: var(--ls-sc-primary, #2563eb);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.ls-sc-msg--out .ls-sc-msg__bubble {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+.ls-sc-msg__attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.ls-sc-msg__img-link {
+    display: block;
+    line-height: 0;
+}
+
+.ls-sc-msg__img {
+    max-width: 260px;
+    max-height: 220px;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+}
+
+.ls-sc-msg__file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+}
+
+.ls-sc-msg--in .ls-sc-msg__file {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.ls-sc-msg__time {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    padding: 0 4px;
+}
+
+.ls-sc-dialog__error {
+    margin: 0 16px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+    border: 1px solid #fecaca;
+}
+
+.ls-sc-dialog__composer-wrap {
+    padding: 12px 16px 16px;
+    background: transparent;
+}
+
+.ls-sc-dialog__composer {
+    display: flex;
+    flex-direction: column;
+    background: var(--ls-sc-input-bg, #ffffff);
+    border: 1px solid #dbe3ec;
+    border-radius: 14px;
+    padding: 10px 14px 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ls-sc-dialog__composer:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.ls-sc-dialog__pending {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.ls-sc-dialog__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #334155;
+}
+
+.ls-sc-dialog__chip-remove {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 2px;
+    font-size: 15px;
+    line-height: 1;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.ls-sc-dialog__chip-remove:hover {
+    color: #dc2626;
+}
+
+.ls-sc-dialog__input {
+    width: 100%;
+    border: none;
+    resize: none;
+    background: transparent;
+    padding: 2px 0 6px;
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.45;
+    color: var(--ls-sc-input-text, #0f172a);
+    outline: none;
+}
+
+.ls-sc-dialog__input::placeholder {
+    color: #94a3b8;
+}
+
+.ls-sc-dialog__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+}
+
+.ls-sc-dialog__tools-left,
+.ls-sc-dialog__tools-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ls-sc-dialog__icon-btn,
+.ls-sc-dialog__send-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ls-sc-dialog__icon-btn:hover {
+    color: #2563eb;
+    background: #f1f5f9;
+}
+
+.ls-sc-dialog__divider {
+    width: 1px;
+    height: 20px;
+    background: #e2e8f0;
+}
+
+.ls-sc-dialog__send-icon:hover:not(:disabled) {
+    color: var(--ls-sc-primary, #2563eb);
+    background: #eff6ff;
+}
+
+.ls-sc-dialog__send-icon.is-active {
+    color: var(--ls-sc-primary, #2563eb);
+}
+
+.ls-sc-dialog__send-icon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ls-sc-dialog__dropzone {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(37, 99, 235, 0.12);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    pointer-events: none;
+}
+
+.ls-sc-dialog.is-dragover .ls-sc-dialog__dropzone {
+    display: flex;
+}
+
+.ls-sc-dialog__dropzone-box {
+    padding: 20px 28px;
+    border: 2px dashed #2563eb;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1e40af;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.16);
+}

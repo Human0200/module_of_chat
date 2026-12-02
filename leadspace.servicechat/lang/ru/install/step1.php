@@ -1,0 +1,3 @@
+<?php
+
+$MESS['LEADSPACE_SERVICECHAT_INSTALL_SUBMIT'] = 'Установить';
